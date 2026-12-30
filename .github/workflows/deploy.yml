@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: dashboard
@@ -29,7 +29,7 @@ jobs:
           cache-dependency-path: dashboard/package-lock.json
       - run: npm ci
       # The Worker's own secrets (FRAME_KEY, ICS_URLS, …) live in Cloudflare and are not touched here.
-      - run: npm run deploy
+      - run: npm run deploy -- --message "GitHub Actions $GITHUB_SHA"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
