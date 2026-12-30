@@ -24,11 +24,12 @@
 .n-count { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .n-status { font-size: 18px; font-weight: 700; color: var(--ink-2); }
 .n-input {
-  flex: 1; min-height: 0; margin: 0 30px 18px; padding: 14px 12px 14px 46px;
-  border: 0; resize: none; outline: none; color: var(--ink); font: 28px/48px var(--sans);
+  --line-height: 48px; --inset: 14px;
+  flex: 1; min-height: 0; margin: 0 30px 18px; padding: var(--inset) 12px var(--inset) 46px;
+  border: 0; resize: none; outline: none; color: var(--ink); font: 28px/var(--line-height) var(--sans);
   user-select: text; -webkit-user-select: text; caret-color: var(--ink);
   background: linear-gradient(to right, transparent 23px, rgba(var(--alert-rgb) / .32) 23px 25px, transparent 25px),
-    repeating-linear-gradient(transparent 0 47px, var(--line) 47px 48px) 0 14px no-repeat;
+    repeating-linear-gradient(transparent 0 calc(var(--line-height) - 1px), var(--line) var(--line-height)) 0 var(--inset) no-repeat;
   background-attachment: local;
 }
 .n-subject {
@@ -37,5 +38,12 @@
   background: linear-gradient(to right, transparent 23px, rgba(var(--alert-rgb) / .32) 23px 25px, transparent 25px);
 }
 .n-subject:focus { border-color: var(--ink); }
+.n-editor.is-compact .sheet-x { top: 4px; }
+.n-editor.is-compact header { padding-block: 4px; }
+.n-editor.is-compact .n-subject { height: 50px; font-size: 32px; }
+.n-editor.is-compact .n-input {
+  --line-height: 40px; --inset: 8px;
+  overflow-y: auto; margin-bottom: 9px; padding-bottom: 16px;
+}
 .n-input::placeholder, .n-subject::placeholder { color: var(--mute); }
 .n-full { max-height: 440px; overflow-y: auto; margin-top: 14px; font-size: 40px; line-height: 1.2; white-space: pre-wrap; overflow-wrap: anywhere; }

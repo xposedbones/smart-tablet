@@ -48,7 +48,8 @@
     if (top) V.el.querySelector('.n-grid').scrollTop = top;
   }
 
-  // The stage stays 800 units tall when the Android keyboard shrinks the viewport.
+  // The frame's keyboard can overlay the 800px stage from y=390 without a resize.
+  // Also respect smaller viewports when Android does report the keyboard.
   function fitEditor() {
     var sheet = document.querySelector('.n-editor');
     if (!sheet) return;
@@ -58,8 +59,20 @@
     var bottom = top + (viewport ? viewport.height : window.innerHeight);
     top = Math.max(top, stage.top);
     bottom = Math.min(bottom, stage.bottom);
+    if (navigator.maxTouchPoints) bottom = Math.min(bottom, top + 380 * scale);
+    sheet.classList.toggle('is-compact', (bottom - top) / scale <= 440);
     sheet.style.top = ((top + bottom) / 2 - stage.top) / scale + 'px';
     sheet.style.height = Math.min(540, (bottom - top) / scale - 32) + 'px';
+    followEnd(sheet.querySelector('textarea'));
+  }
+
+  // Leave mid-note edits and manual scrolling to the native textarea.
+  function followEnd(input) {
+    requestAnimationFrame(function () {
+      if (document.activeElement === input && input.selectionStart === input.value.length) {
+        input.scrollTop = input.scrollHeight;
+      }
+    });
   }
 
   function newNoteSheet() {
@@ -99,7 +112,7 @@
         }
         input.value = draft;
         update();
-        input.addEventListener('input', update);
+        input.addEventListener('input', function () { update(); followEnd(input); });
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var text = input.value.trim();
