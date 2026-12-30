@@ -224,7 +224,7 @@
       // Keep object identity so queued slides pick up refreshed (expiring) URLs.
       D.photos = doc.photos.map(function (p) {
         var d = p.taken ? new Date(p.taken) : new Date();
-        return Object.assign(old[p.id] || {}, { id: p.id, url: p.url, o: p.portrait ? 'p' : 'l', date: ymd(d), place: doc.album, from: 'family', tag: ymd(d) });
+        return Object.assign(old[p.id] || {}, { id: p.id, url: p.url, o: p.portrait ? 'p' : 'l', date: ymd(d), from: 'family', tag: ymd(d) });
       });
     }
   }
