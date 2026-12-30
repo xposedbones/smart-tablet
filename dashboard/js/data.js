@@ -26,7 +26,7 @@ window.DATA = (function () {
     { id: 'maya', name: 'Buzzsaw', age: 10, color: '#00A36C', rgb: '0 163 108', ink: '#FFFFFF', home: true, status: 'Home' },
     { id: 'otto', name: 'Skidmark', age: 6, color: '#FFB000', rgb: '255 176 0', ink: '#111111', home: true, status: 'Home' }
   ];
-  var family = { id: 'family', name: 'Family', color: '#111111', rgb: '17 17 17', ink: '#FFFFFF' };
+  var family = { id: 'family', name: 'Family', color: '#000000', rgb: '0 0 0', ink: '#FFFFFF' };
 
   // ---------------------------------------------------------------- calendar
   var events = [

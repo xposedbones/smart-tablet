@@ -76,7 +76,7 @@
         if (r > 4) { hidden = true; return; }
         if (shared && i > 0) return;
         var style = 'grid-row:' + r + ';grid-column:' + (shared ? '1 / -1' : i + 1) + ';' + App.pstyle(shared ? D.family : p);
-        html += '<button class="h-ev' + (cur ? ' is-now' : '') + '" data-ev="' + e.id + '" style="' + style + '">' +
+        html += '<button class="h-ev' + (shared ? ' is-family' : '') + (cur ? ' is-now' : '') + '" data-ev="' + e.id + '" style="' + style + '">' +
           '<span class="h-ev-t">' + (cur ? 'Now' : App.fmt.time(e.start, false)) + '</span>' +
           '<span class="h-ev-n">' + App.esc(e.title) + '</span></button>';
       });

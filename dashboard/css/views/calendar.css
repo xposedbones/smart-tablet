@@ -74,7 +74,6 @@
 .ev.is-half .ev-title { padding-right: 0; }
 .ev.is-past { opacity: .38; }
 .ev.is-now { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--c); z-index: 2; }
-.ev.is-family { background: var(--ink); color: #fff; }
 .ev-with { position: absolute; right: 8px; top: 9px; }
 .ev-with .dots i { box-shadow: 0 0 0 2px rgba(255, 255, 255, .9); }
 .ev-travel {
@@ -125,6 +124,9 @@
   background: rgb(var(--c-rgb) / .14); text-align: left;
 }
 .wk-ev.is-past { opacity: .45; }
+.wk-ev.is-family { background: var(--c); color: var(--c-ink); }
+.wk-ev.is-family .wk-t { color: inherit; }
+.wk-ev.is-family .wk-t::before { background: currentColor; }
 .wk-t::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; vertical-align: 1px; }
 .wk-t { font-size: var(--fs-min); font-weight: 800; font-stretch: 70%; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .wk-n { font-size: 16px; font-weight: 600; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -142,7 +144,7 @@
 .mo-cell.is-today { background: var(--ink); color: var(--paper); }
 .mo-dots { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
 .mo-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
-.mo-cell.is-today .mo-dots i[style*="--c:#111111"] { background: var(--paper); }
+.mo-dots i[style*="--c:#000000"] { box-shadow: 0 0 0 1px #fff; }
 .mo-dots em { font-style: normal; font-size: 13px; font-weight: 800; }
 
 /* ---- event sheet */

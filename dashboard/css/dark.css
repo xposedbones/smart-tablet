@@ -15,7 +15,6 @@
 [data-theme="dark"] .pill--soon,
 [data-theme="dark"] .toast:not(.toast--error),
 [data-theme="dark"] .banner--ink,
-[data-theme="dark"] .ev.is-family,
 [data-theme="dark"] .hc-climate { color: var(--paper); }
 [data-theme="dark"] .toast-undo { background: rgba(127, 127, 127, .28); }
 [data-theme="dark"] .tile--light.is-on { background: #33290F; }
