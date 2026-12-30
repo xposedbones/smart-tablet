@@ -9,6 +9,7 @@
   var CACHE = 'hq-frame';
   var COLORS = [['#2D5BFF', '45 91 255', '#FFFFFF'], ['#E4007C', '228 0 124', '#FFFFFF'], ['#00A36C', '0 163 108', '#FFFFFF'], ['#FFB000', '255 176 0', '#111111']];
 
+  var calendarNames, familyIndex;
   // Drop the mock data this feed replaces.
   D.events = []; D.busyExtras = []; D.photos = []; D.chores = []; D.stars = {}; D.week = {};
   D.weather = null; // never show the mock forecast as if it were real
@@ -167,10 +168,13 @@
   };
 
   function setCalendars(names) {
+    // Keep source indices intact, including the shared feed, for refreshes and cached events.
+    calendarNames = names;
+    familyIndex = names.length >= 3 ? names.indexOf('Family') : -1;
     D.people = names.map(function (name, i) {
       var c = COLORS[i % COLORS.length];
       return { id: 'cal' + i, name: name, color: c[0], rgb: c[1], ink: c[2], home: true, status: '' };
-    });
+    }).filter(function (_, i) { return i !== familyIndex; });
     D.ALL = D.people.map(function (p) { return p.id; });
   }
   function date(v) {
@@ -215,7 +219,7 @@
     else if (D.weather && Date.now() - D.weather.at > MAX_AGE) D.weather = null;
     if (doc.events) {
       D.events = doc.events.map(function (e) {
-        return { id: e.id, allDay: e.allDay, start: date(e.start), end: date(e.end), title: e.title, loc: e.loc, notes: e.notes, people: ['cal' + e.cal] };
+        return { id: e.id, allDay: e.allDay, start: date(e.start), end: date(e.end), title: e.title, loc: e.loc, notes: e.notes, people: e.cal === familyIndex ? D.ALL.slice() : ['cal' + e.cal] };
       });
     }
     if (doc.photos) {
@@ -240,7 +244,7 @@
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (doc) {
         clearTimeout(t);
-        var renamed = String(doc.calendars) !== String(D.people.map(function (p) { return p.name; }));
+        var renamed = JSON.stringify(doc.calendars) !== JSON.stringify(calendarNames);
         try { if (!doc.errors.length) localStorage.setItem(CACHE, JSON.stringify(doc)); } catch (e) {}
         // Lanes are laid out once at startup, so a changed calendar list needs a fresh page.
         if (renamed && started) return App.emit('calendarRename');

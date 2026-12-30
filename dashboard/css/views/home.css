@@ -49,12 +49,11 @@
 .h-hero--empty { background: var(--ink); color: var(--paper); flex-direction: column; justify-content: center; }
 .h-hero--empty .h-hero-title { white-space: normal; font-size: 56px; overflow: visible; }
 
-.h-lanes { grid-column: 1 / 8; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; min-height: 0; }
+.h-lanes { grid-column: 1 / 8; display: grid; grid-template-rows: auto repeat(3, 60px) 1fr; gap: 6px 12px; min-height: 0; }
 .h-note { grid-column: 8 / 13; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; text-align: left; border-top: 6px solid var(--ink); padding-top: 10px; }
 .h-note-text { min-height: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; font-size: 28px; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; }
 .h-note small { font-size: 15px; font-weight: 700; color: var(--mute); }
-.h-lane { display: flex; flex-direction: column; gap: 6px; min-width: 0; border-top: 6px solid var(--c); padding-top: 10px; }
-.h-lane-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.h-lane-head { grid-row: 1; min-width: 0; border-top: 6px solid var(--c); padding-top: 10px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .h-lane-head b { font-size: 18px; font-weight: 800; font-stretch: 80%; text-transform: uppercase; letter-spacing: .06em; }
 .h-ev {
   width: 100%; min-width: 0; overflow: hidden;
@@ -67,7 +66,7 @@
 .h-ev.is-now { background: var(--c); color: var(--c-ink); }
 .h-ev.is-now .h-ev-t { color: inherit; text-transform: uppercase; letter-spacing: .08em; }
 .h-free { font-size: 21px; color: var(--mute); padding: 6px 2px; line-height: 1.1; }
-.h-more { min-height: 36px; margin-top: auto; font-size: 16px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); text-align: left; padding: 0 12px; }
+.h-more { grid-row: 5; grid-column: 1 / -1; min-height: 36px; margin-top: auto; font-size: 16px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); text-align: left; padding: 0 12px; }
 
 .h-photo { grid-column: 8 / 13; min-height: 0; position: relative; border-radius: var(--r); overflow: hidden; background: var(--paper-2); display: block; width: 100%; }
 .h-photo-stage { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }

@@ -59,20 +59,33 @@
 
   function lanes() {
     var now = App.now();
-    return D.people.map(function (p) {
-      var list = App.timedOn(now, p.id).filter(function (e) { return e.end > now; });
-      var shown = list.slice(0, 3), more = list.length - shown.length;
-      return '<div class="h-lane" style="' + App.pstyle(p) + '">' +
-        '<div class="h-lane-head">' + App.avatar(p, 30) + '<b>' + p.name + '</b></div>' +
-        (list.length ? shown.map(function (e) {
-          var cur = e.start <= now;
-          return '<button class="h-ev' + (cur ? ' is-now' : '') + '" data-ev="' + e.id + '">' +
-            '<span class="h-ev-t">' + (cur ? 'Now' : App.fmt.time(e.start, false)) + '</span>' +
-            '<span class="h-ev-n">' + App.esc(e.title) + '</span></button>';
-        }).join('') : '<div class="h-free serif"><i>Free</i> the rest of the day</div>') +
-        (more > 0 ? '<button class="h-more" data-go="calendar">+' + more + ' more</button>' : '') +
-        '</div>';
+    var rows = D.people.map(function () { return 2; }), more = 0;
+    var html = D.people.map(function (p) {
+      return '<div class="h-lane-head" style="' + App.pstyle(p) + '">' + App.avatar(p, 30) + '<b>' + App.esc(p.name) + '</b></div>';
     }).join('');
+    App.timedOn(now).forEach(function (e) {
+      if (e.end <= now) return;
+      var shared = App.isFamily(e), cur = e.start <= now;
+      // A shared card takes the next row available in every column.
+      var row = shared ? Math.max.apply(null, rows) : 0;
+      var hidden = false;
+      D.people.forEach(function (p, i) {
+        if (e.people.indexOf(p.id) < 0) return;
+        var r = shared ? row : rows[i];
+        rows[i] = r + 1;
+        if (r > 4) { hidden = true; return; }
+        if (shared && i > 0) return;
+        var style = 'grid-row:' + r + ';grid-column:' + (shared ? '1 / -1' : i + 1) + ';' + App.pstyle(shared ? D.family : p);
+        html += '<button class="h-ev' + (cur ? ' is-now' : '') + '" data-ev="' + e.id + '" style="' + style + '">' +
+          '<span class="h-ev-t">' + (cur ? 'Now' : App.fmt.time(e.start, false)) + '</span>' +
+          '<span class="h-ev-n">' + App.esc(e.title) + '</span></button>';
+      });
+      if (hidden) more++;
+    });
+    rows.forEach(function (r, i) {
+      if (r === 2) html += '<div class="h-free serif" style="grid-row:2;grid-column:' + (i + 1) + '"><i>Free</i> the rest of the day</div>';
+    });
+    return html + (more ? '<button class="h-more" data-go="calendar">+' + more + ' more</button>' : '');
   }
 
   function note() {

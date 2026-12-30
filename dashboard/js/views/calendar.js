@@ -57,15 +57,20 @@
       '</button>';
   }
 
-  function placeBlocks(list, colorFn, laneId) {
+  function placeBlocks(list, laneId, conflicts, offset) {
     return layout(list).map(function (it) {
-      var w = 100 / it.cols, left = it.col * w;
+      var event = it.e || it;
+      // Keep a shared appointment across the divider, with simultaneous personal events on the outside.
+      var split = D.people.length === 2 && conflicts && conflicts.some(function (other) {
+        return other.start < event.end && event.start < other.end;
+      });
+      var w = (split ? 50 : 100) / it.cols, left = (split ? offset : 0) + it.col * w;
       if (it.more) {
         var t = y(it.start), h = Math.max(30, y(it.end) - t - 3);
         return '<button class="ev ev--more" data-more="' + it.more.map(function (e) { return e.id; }).join(',') + '" style="top:' + t + 'px;height:' + h + 'px;left:calc(' + left + '% + 2px);width:calc(' + w + '% - 4px)">+' + it.more.length + '<small>more</small></button>';
       }
       var b = clampTop(it.e, V.date);
-      return evBlock(it.e, 'top:' + b.top + 'px;height:' + b.h + 'px;left:calc(' + left + '% + 2px);width:calc(' + w + '% - 4px)', { lane: laneId, color: colorFn ? colorFn(it.e) : null, half: it.cols > 1 });
+      return evBlock(it.e, 'top:' + b.top + 'px;height:' + b.h + 'px;left:calc(' + left + '% + 2px);width:calc(' + w + '% - 4px)', { lane: laneId, half: it.cols > 1 });
     }).join('');
   }
 
@@ -86,7 +91,8 @@
   // ------------------------------------------------------------ Today (lanes per person)
   function dayView() {
     var day = V.date;
-    var fam = App.timedOn(day).filter(App.isFamily);
+    var timed = App.timedOn(day), fam = timed.filter(App.isFamily);
+    var personal = timed.filter(function (e) { return !App.isFamily(e); });
     var allDay = App.allDayOn(day);
     var ad = allDay.length ? '<div class="allday"><div class="gutter label">All day</div><div class="allday-grid" style="grid-template-columns:repeat(' + D.people.length + ',1fr)">' + allDay.map(function (e) {
       var fam2 = App.isFamily(e);
@@ -98,17 +104,14 @@
     }).join('') + '</div></div>' : '';
     var grid = '<div class="grid-scroll"><div class="grid" style="height:' + (END - START) * PX + 'px">' +
       '<div class="hours">' + hoursCol() + '</div>' +
-      '<div class="lanes" style="grid-template-columns:repeat(' + D.people.length + ',1fr)">' + D.people.map(function (p) {
-        var list = App.timedOn(day, p.id).filter(function (e) { return !App.isFamily(e); });
-        return '<div class="lane" style="' + App.pstyle(p) + '">' + placeBlocks(list, null, p.id) + '</div>';
+      '<div class="lanes" style="grid-template-columns:repeat(' + D.people.length + ',1fr)">' + D.people.map(function (p, i) {
+        var list = personal.filter(function (e) { return e.people.indexOf(p.id) >= 0; });
+        return '<div class="lane" style="' + App.pstyle(p) + '">' + placeBlocks(list, p.id, fam, i * 50) + '</div>';
       }).join('') +
-      '<div class="lane-fam">' + fam.map(function (e) {
-        var b = clampTop(e, day);
-        return evBlock(e, 'top:' + b.top + 'px;height:' + b.h + 'px;left:2px;right:2px');
-      }).join('') + '</div>' +
+      '<div class="lane-fam">' + placeBlocks(fam, null, personal, 25) + '</div>' +
       nowLine([day]) + '</div>' +
       '</div></div>';
-    var empty = !App.timedOn(day).length ? '<div class="cal-empty serif">Nothing on the calendar.<br><i>A rare, quiet day.</i></div>' : '';
+    var empty = !timed.length ? '<div class="cal-empty serif">Nothing on the calendar.<br><i>A rare, quiet day.</i></div>' : '';
     return '<div class="cal-day">' + ad + grid + empty + '</div>';
   }
 
