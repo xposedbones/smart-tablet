@@ -243,7 +243,7 @@
         var renamed = String(doc.calendars) !== String(D.people.map(function (p) { return p.name; }));
         try { if (!doc.errors.length) localStorage.setItem(CACHE, JSON.stringify(doc)); } catch (e) {}
         // Lanes are laid out once at startup, so a changed calendar list needs a fresh page.
-        if (renamed && started) return location.reload();
+        if (renamed && started) return App.emit('calendarRename');
         if (renamed) setCalendars(doc.calendars);
         apply(doc);
         var sig = signature(doc), changed = sig !== seen;

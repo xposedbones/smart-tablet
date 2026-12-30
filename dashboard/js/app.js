@@ -320,6 +320,9 @@
     var blocked = $('#takeover').classList.contains('is-open');
     if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode('night'); return; }
     if (App.mode !== 'day' || blocked) return;
+    // Keep a paused task entry open: unlike notes, it has no saved draft.
+    var task = $('#sheetLayer .task-new input');
+    if (task && task.value.trim()) return;
     if (idleSec === App.idle.home && App.current !== 'home') { App.closeSheet(); App.go('home'); }
     if (idleSec >= App.idle.ambient) {
       App.closeSheet();
@@ -328,6 +331,7 @@
     }
   }
   App.resetIdle = function () { idleSec = 0; };
+  App.isIdle = function () { return idleSec >= 30; };
 
   // ------------------------------------------------------------ stage scaling
   // Designed at 1280×800. Screens wider than 16:10 (e.g. 1920×1080 frames) widen the stage to their
@@ -380,7 +384,6 @@
     setInterval(tick, 1000);
     App.emit('ready');
     refreshStale(1500);
-    if (!App.live) setTimeout(function () { App.toast('Tip: press and hold the <b>clock</b> in the sidebar for demo controls', { ms: 6000, icon: 'bolt' }); }, 1200);
   };
   document.addEventListener('DOMContentLoaded', function () { App.start(); });
 })();

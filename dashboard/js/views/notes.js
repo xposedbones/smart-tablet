@@ -4,6 +4,16 @@
   var D = window.DATA, App = window.App, V = {};
   D.notes = []; // live.js replaces this with null until the server answers
   var draft = '', draftTitle = ''; // survive a stray tap or the idle timer
+  // Preserve an unfinished note across an update, only in this tab.
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('hq-note-draft'));
+    sessionStorage.removeItem('hq-note-draft');
+    if (saved) { draft = saved.text; draftTitle = saved.title; }
+  } catch (e) {}
+  App.on('beforeReload', function () {
+    if (!draft && !draftTitle) return;
+    try { sessionStorage.setItem('hq-note-draft', JSON.stringify({ text: draft, title: draftTitle })); } catch (e) {}
+  });
 
   // Without ?key= (mock prototype) notes only live in memory; live.js overrides both.
   App.addNote = function (text, title) {

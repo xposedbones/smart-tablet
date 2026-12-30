@@ -17,6 +17,9 @@ reimplemented here as a Worker.
 - **Live data:** Google Calendar (secret iCal links), an iCloud shared album, Open-Meteo weather, LIFX lights
   and TickTick lists.
 - **Notes:** a Notes tab, with the latest note on Today. Stored in a Durable Object.
+- **Dashboard updates:** the live frame checks for new JavaScript and CSS every hour once idle for
+  30 seconds. It waits for dialogs to close and verifies the new files before reloading. To refresh
+  manually, hold the sidebar clock for 1.2 seconds and tap **Reload**. Both paths keep the current tab.
 - **Dark theme** from 8 PM to 7 AM, with muted accent colours.
 - **Trimmed UI:** Today, Calendar, Tasks, Notes, Photos and Lights. No demo controls.
 
