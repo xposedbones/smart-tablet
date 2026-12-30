@@ -34,6 +34,10 @@ Without `?key=` in the address the page still shows the original mock data.
 
 ## Deploy
 
+Pushing to `main` deploys automatically when `dashboard/` changes ([workflow](.github/workflows/deploy.yml)). It needs two
+GitHub Actions secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit, expires 2027-12-30) and
+`CLOUDFLARE_ACCOUNT_ID`. To deploy by hand instead:
+
 ```sh
 cd dashboard
 npm install
