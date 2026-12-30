@@ -20,6 +20,7 @@
           '<button class="ph-zone ph-zone--l" data-prev aria-label="Previous"></button>' +
           '<button class="ph-zone ph-zone--c" data-loud aria-label="Show details"></button>' +
           '<button class="ph-zone ph-zone--r" data-next aria-label="Next"></button>' +
+          '<button class="ph-btn ph-fullscreen" data-fullscreen>' + App.icon('fullscreen', 28) + 'Fullscreen</button>' +
           '<div class="ph-top"><div class="seg seg--glass">' + LAYOUTS.map(function (l) {
             return '<button data-layout="' + l[0] + '" class="' + (l[0] === V.layout ? 'is-on' : '') + '">' + l[1] + '</button>';
           }).join('') + '</div></div>' +
@@ -32,6 +33,11 @@
         el.addEventListener('click', function (e) {
           var t = e.target.closest('button');
           if (!t) return;
+          if (t.hasAttribute('data-fullscreen')) {
+            var slide = V.show.visible || V.show.current;
+            App.openAmbient(slide && slide.photos[0]);
+            return;
+          }
           if (t.hasAttribute('data-next')) V.show.next();
           if (t.hasAttribute('data-prev')) V.show.prev();
           if (t.hasAttribute('data-loud')) { V.loud = !V.loud; el.querySelector('.photos').classList.toggle('is-loud', V.loud); }
@@ -55,5 +61,9 @@
     },
     resume: function () { V.show.start(); },
     hide: function () { if (V.show) V.show.stop(); }
+  });
+
+  App.on('mode', function (mode) {
+    if (mode === 'ambient' && V.show) V.show.stop();
   });
 })();
