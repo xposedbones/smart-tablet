@@ -59,10 +59,9 @@
     var bottom = top + (viewport ? viewport.height : window.innerHeight);
     top = Math.max(top, stage.top);
     bottom = Math.min(bottom, stage.bottom);
-    if (navigator.maxTouchPoints) bottom = Math.min(bottom, top + 380 * scale);
-    sheet.classList.toggle('is-compact', (bottom - top) / scale <= 440);
-    sheet.style.top = ((top + bottom) / 2 - stage.top) / scale + 'px';
-    sheet.style.height = Math.min(540, (bottom - top) / scale - 32) + 'px';
+    // Don't rely on touch detection: the kiosk may report no touch points.
+    sheet.style.top = (top - stage.top) / scale + 8 + 'px';
+    sheet.style.height = Math.min(348, (bottom - top) / scale - 24) + 'px';
     followEnd(sheet.querySelector('textarea'));
   }
 
