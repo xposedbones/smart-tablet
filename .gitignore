@@ -23,3 +23,11 @@ scripts/si006-webview-overlay/build/
 
 # Locally compiled MI86 app_process helper; source only is published.
 /mi86-home-build/
+
+.dev.vars
+
+# Secrets and local output for this setup.
+secrets.txt
+frame-url.txt
+.wrangler/
+*.log

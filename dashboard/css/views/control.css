@@ -104,3 +104,7 @@
 .cam-big .tk-live { left: 20px; top: 20px; }
 .cam-big-bar .label { position: absolute; left: 24px; bottom: 20px; }
 .is-pulse { box-shadow: 0 0 0 6px var(--warm); }
+
+/* Real lights only: no mock climate, camera or media column. */
+.hc--live { grid-template-columns: 1fr; }
+.hc--live .hc-right { display: none; }

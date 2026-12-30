@@ -3,7 +3,7 @@
   'use strict';
   var D = window.DATA;
   var V = { el: null, routine: null, pending: {} };
-  var LANES = ['alex', 'jordan', 'maya', 'otto', 'any'];
+  function lanes() { return D.people.map(function (p) { return p.id; }).concat(['any']); }
 
   function routine() { return V.routine ? D.routines.filter(function (r) { return r.id === V.routine; })[0] : App.currentRoutine(); }
   function listFor(who, r) {
@@ -48,7 +48,70 @@
       '</section>';
   }
 
+  var COLORS = [['#2D5BFF', '45 91 255', '#FFFFFF'], ['#E4007C', '228 0 124', '#FFFFFF'], ['#00A36C', '0 163 108', '#FFFFFF'], ['#FFB000', '255 176 0', '#111111']];
+  function due(t) {
+    if (!t.due) return '';
+    // All-day dates are midnight in the task's own zone; read the calendar date there.
+    var d = new Date(t.due.replace(/(\d\d)(\d\d)$/, '$1:$2'));
+    if (t.allDay && t.zone) {
+      var p = new Intl.DateTimeFormat('en-CA', { timeZone: t.zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d).split('-');
+      d = new Date(+p[0], +p[1] - 1, +p[2]);
+    }
+    var late = t.allDay ? App.dayStart(d) < App.dayStart(App.now()) : d < App.now();
+    var text = late ? 'Overdue' : (Math.round((App.dayStart(d) - App.dayStart(App.now())) / 864e5) < 7 ? App.fmt.rel(d) : App.fmt.monthShort(d) + ' ' + d.getDate()) + (t.allDay ? '' : ' · ' + App.fmt.time(d));
+    return '<small' + (late ? ' class="ch-late"' : '') + '>' + text + '</small>';
+  }
+  function renderLists() {
+    var lists = D.lists || [];
+    var total = lists.reduce(function (n, l) { return n + l.tasks.length; }, 0);
+    var top = {};
+    App.$$('.ch-lane', V.el).forEach(function (l) { top[l.dataset.lane] = l.querySelector('.ch-list').scrollTop; });
+    V.el.innerHTML = '<div class="tasks">' +
+      '<header class="t-head"><div class="t-title"><div class="label">TickTick</div><h1 class="serif">Tasks</h1></div>' +
+      (D.lists ? '<div class="t-progress"><span class="num">' + total + '</span><span class="label">to do</span></div>' : '') + '</header>' +
+      (lists.length ? '<div class="ch-lanes" style="grid-template-columns:repeat(' + lists.length + ',1fr)">' + lists.map(function (l, i) {
+        var c = COLORS[i % COLORS.length];
+        return '<section class="ch-lane" data-lane="' + l.id + '" style="--c:' + c[0] + ';--c-rgb:' + c[1] + ';--c-ink:' + c[2] + '">' +
+          '<header class="ch-head"><div></div><div><b>' + App.esc(l.name) + '</b><span class="ch-sub">' + (l.tasks.length || 'Nothing') + ' to do</span></div>' +
+          '<button class="ch-add" data-new="' + l.id + '" aria-label="Add a task">' + App.icon('plus', 28) + '</button></header>' +
+          '<div class="ch-list">' + (l.tasks.length ? l.tasks.map(function (t) {
+            return '<button class="ch" data-task="' + t.id + '" data-list="' + l.id + '"><span class="ch-emoji"></span><span class="ch-text"><b>' + App.esc(t.title) + '</b>' + due(t) + '</span></button>';
+          }).join('') : '<div class="ch-none serif"><i>All clear</i></div>') + '</div></section>';
+      }).join('') + '</div>' : '<div class="ch-none serif"><i>' + (D.lists ? 'No lists selected' : 'Loading tasks…') + '</i></div>') +
+      '</div>';
+    App.$$('.ch-lane', V.el).forEach(function (l) { l.querySelector('.ch-list').scrollTop = top[l.dataset.lane] || 0; });
+  }
+
+  // The box sits at the top of the screen so the on-screen keyboard doesn't cover it.
+  function newTaskSheet(listId) {
+    var list = D.lists.filter(function (l) { return l.id === listId; })[0];
+    if (!list) return;
+    App.sheet('<form class="sheet-pad"><div class="label">New task · ' + App.esc(list.name) + '</div>' +
+      '<div class="task-new"><input class="big-input serif" maxlength="200" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">' +
+      '<button class="btn btn--solid" type="submit">Add</button></div></form>', {
+      cls: 'sheet--wide sheet--top',
+      onMount: function (s, close) {
+        var form = s.querySelector('form'), input = form.querySelector('input'), button = form.querySelector('[type=submit]');
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var title = input.value.trim();
+          if (!title || button.disabled) return;
+          button.disabled = true;
+          App.addTask(listId, title).then(function () {
+            if (form.isConnected) { input.blur(); close(); }
+            App.toast('Added <b>' + App.esc(title) + '</b>', { icon: 'check', ms: 3000 });
+          }).catch(function () {
+            button.disabled = false; // keep what was typed
+            App.toast('Couldn’t add it to TickTick', { tone: 'error', icon: 'bolt' });
+          });
+        });
+        input.focus();
+      }
+    });
+  }
+
   function render() {
+    if (App.live) return renderLists();
     var r = routine(), auto = App.currentRoutine();
     var inR = D.chores.filter(function (c) { return c.r === r.id; });
     var done = inR.filter(function (c) { return c.done; }).length;
@@ -58,7 +121,7 @@
       '<div class="seg">' + D.routines.map(function (x) { return '<button class="' + (x.id === r.id ? 'is-on' : '') + '" data-r="' + x.id + '">' + x.name + '</button>'; }).join('') + '</div>' +
       '<div class="t-progress"><span class="num">' + done + '<small>/' + inR.length + '</small></span><div class="t-bar"><i style="width:' + (inR.length ? done / inR.length * 100 : 0) + '%"></i></div><span class="label">done</span></div>' +
       '</header>' +
-      '<div class="ch-lanes">' + LANES.map(function (w) { return lane(w, r); }).join('') + '</div>' +
+      '<div class="ch-lanes">' + lanes().map(function (w) { return lane(w, r); }).join('') + '</div>' +
       '</div>';
   }
 
@@ -114,6 +177,8 @@
 
   function onClick(e) {
     var t;
+    if ((t = e.target.closest('[data-new]'))) return newTaskSheet(t.dataset.new);
+    if ((t = e.target.closest('[data-task]'))) return App.completeTask(t.dataset.list, t.dataset.task);
     if ((t = e.target.closest('[data-r]'))) { V.routine = t.dataset.r === App.currentRoutine().id ? null : t.dataset.r; return render(); }
     if ((t = e.target.closest('[data-ch]'))) {
       var c = D.chores.filter(function (x) { return x.id === t.dataset.ch; })[0];

@@ -68,3 +68,10 @@
 .ch-week-row .is-today i { box-shadow: inset 0 0 0 3px var(--ink); }
 .ch-week-row .is-today { color: var(--ink); }
 .ch-week-row .is-future i { opacity: .4; }
+
+/* New task */
+.ch-add { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c-ink); color: var(--c); }
+.task-new { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+.task-new .big-input { flex: 1; min-width: 0; margin: 0; }
+.sheet-layer.is-open .sheet--top { top: 16px; transform: translate(-50%, 0); }
+.sheet--top .task-new { margin-top: 22px; }

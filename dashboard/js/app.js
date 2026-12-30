@@ -96,7 +96,7 @@
     if (App.calMode === 'empty') list = list.filter(function (e) { return e.allDay || !App.sameDay(e.start, today); });
     return list;
   };
-  App.isFamily = function (e) { return e.people.length >= D.people.length; };
+  App.isFamily = function (e) { return D.people.length > 1 && e.people.length >= D.people.length; };
   App.evColor = function (e) { return App.isFamily(e) ? D.family : App.person(e.people[0]); };
   App.timedOn = function (day, pid) {
     var s = App.dayStart(day), e = App.addDays(s, 1);
@@ -128,7 +128,28 @@
     for (var i = 0; i < D.routines.length; i++) if (h >= D.routines[i].from && h < D.routines[i].to) return D.routines[i];
     return D.routines[2];
   };
+  // Index of the current hour in the forecast arrays (48 h from the forecast's first midnight).
+  function liveHour() { return Math.floor((App.now() - D.weather.day) / 36e5); }
+  function liveWeather() {
+    var W = D.weather;
+    if (!W) return { temp: '–', cond: 'cloud', label: 'No forecast', hi: '–', lo: '–', summary: 'Weather unavailable', advice: '' };
+    var h = liveHour(), n = W.now, end = (Math.floor(h / 24) + 1) * 24, at = -1;
+    for (var i = h; i < end && i < W.p.length; i++) if (W.p[i] >= 50) { at = i; break; }
+    var name = { rain: 'Rain', snow: 'Snow', ice: 'Freezing rain' };
+    var summary = 'Dry for the rest of the day';
+    var advice = n.feels <= -20 ? 'Bitterly cold, bundle up' : n.feels <= 0 ? 'Winter coat weather' : n.feels < 12 ? 'Jacket weather' : 'Light layers';
+    if (at > -1) {
+      var kind = W.kind[at];
+      if (at === h) {
+        var stop = h; while (stop < end && W.p[stop] >= 50) stop++;
+        summary = name[kind] + (stop === end ? ' through the evening' : ' until ' + App.fmt.hour(new Date(2000, 0, 1, stop % 24)));
+      } else summary = name[kind] + ' from ' + App.fmt.hour(new Date(2000, 0, 1, at % 24));
+      advice = kind === 'ice' ? 'Watch for ice' : kind === 'snow' ? 'Boots and mitts' : 'Grab a rain jacket';
+    }
+    return { temp: n.temp, feels: n.feels, cond: n.cond, label: n.label, hi: W.hi, lo: W.lo, summary: summary, advice: advice, hour: h };
+  }
   App.weatherNow = function () {
+    if (App.live) return liveWeather();
     var W = D.weather, h = App.now().getHours();
     var rainAt = -1;
     for (var i = h; i < 24; i++) if (W.p[i] >= 50) { rainAt = i; break; }
@@ -149,10 +170,12 @@
     return { temp: W.t[h], cond: W.c[h], label: labels[W.c[h]], hi: W.hi, lo: W.lo, summary: summary, advice: advice, hour: h };
   };
   App.hourly = function (count) {
-    var W = D.weather, h = App.now().getHours(), out = [];
+    var W = D.weather, out = [];
+    if (!W) return out;
+    var h = App.live ? liveHour() : App.now().getHours();
     for (var i = 0; i < count; i++) {
-      var x = (h + i) % 24;
-      out.push({ h: x, t: W.t[x], c: W.c[x], p: W.p[x], label: i === 0 ? 'Now' : ((x % 12 || 12) + (x >= 12 ? 'p' : 'a')) });
+      var j = (h + i) % W.t.length, x = j % 24;
+      out.push({ h: x, t: W.t[j], c: W.c[j], p: W.p[j], label: i === 0 ? 'Now' : ((x % 12 || 12) + (x >= 12 ? 'p' : 'a')) });
     }
     return out;
   };
@@ -311,6 +334,8 @@
   // aspect instead of pillarboxing; narrower screens letterbox as before.
   var STAGE_H = 800, STAGE_MIN_W = 1280;
   function fit() {
+    // The on-screen keyboard shrinks the window; don't rescale the whole dashboard around it.
+    if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
     var stage = $('#stage');
     var w = Math.max(STAGE_MIN_W, Math.round(STAGE_H * window.innerWidth / window.innerHeight));
     stage.style.setProperty('--stage-w', w + 'px');
@@ -333,7 +358,7 @@
 
   // ------------------------------------------------------------ boot
   App.start = function () {
-    App.setTime(15, 18); // demo default: a busy weekday afternoon
+    if (!App.live) App.setTime(15, 18); // demo default: a busy weekday afternoon
     fit();
     window.addEventListener('resize', fit);
     // Switch tabs the instant a finger lands (pointerdown), not on release. Keyboard "clicks"
@@ -347,13 +372,15 @@
       if (b && e.detail === 0) App.go(b.dataset.go);
     });
     document.addEventListener('pointerdown', App.resetIdle, true);
+    document.addEventListener('input', App.resetIdle, true); // typing is activity too
+    document.addEventListener('focusout', function () { setTimeout(fit, 300); }, true);
     window.addEventListener('hashchange', function () { App.go(location.hash.slice(1)); });
     App.go(location.hash.slice(1) || 'home');
     tick();
     setInterval(tick, 1000);
     App.emit('ready');
     refreshStale(1500);
-    setTimeout(function () { App.toast('Tip: press and hold the <b>clock</b> in the sidebar for demo controls', { ms: 6000, icon: 'bolt' }); }, 1200);
+    if (!App.live) setTimeout(function () { App.toast('Tip: press and hold the <b>clock</b> in the sidebar for demo controls', { ms: 6000, icon: 'bolt' }); }, 1200);
   };
   document.addEventListener('DOMContentLoaded', function () { App.start(); });
 })();

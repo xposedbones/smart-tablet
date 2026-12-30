@@ -4,6 +4,7 @@
   var D = window.DATA;
 
   function src(p, big) {
+    if (p.url) return p.url;
     var w = p.o === 'p' ? 800 : 1600, h = p.o === 'p' ? 1200 : 1000;
     if (!big) { w = Math.round(w / 2); h = Math.round(h / 2); }
     return App.img(p.seed, w, h);
@@ -98,15 +99,18 @@
       if (first.o === 'p') layout = D.photos.some(function (x) { return x !== first && x.tag === first.tag; }) ? 'pair' : 'polaroid';
       else layout = n % 5 === 3 ? 'collage' : n % 5 === 4 ? 'polaroid' : 'cover';
     }
-    var ps = [first];
+    var ps = [first], start = first;
     if (layout === 'pair') {
-      if (first.o !== 'p') { first = sibling(function (x) { return x.o === 'p'; }); ps = [first]; }
+      if (first.o !== 'p') { first = sibling(function (x) { return x.o === 'p'; }) || first; ps = [first]; }
       ps.push(sibling(function (x) { return x !== first && x.o === 'p' && x.tag === first.tag; }) || sibling(function (x) { return x !== first && x.o === 'p'; }));
     }
     if (layout === 'collage') {
       ps.push(sibling(function (x) { return x !== first; }));
       ps.push(sibling(function (x) { return ps.indexOf(x) < 0; }));
     }
+    ps = ps.filter(Boolean);
+    // A small album can't fill a multi-photo layout.
+    if ((layout === 'pair' && ps.length < 2) || (layout === 'collage' && ps.length < 3)) { layout = 'cover'; ps = [start]; }
     return { layout: layout, photos: ps };
   };
 

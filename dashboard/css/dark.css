@@ -1,0 +1,46 @@
+/* Dark theme: swap the paper/ink tokens, then fix the places that assumed ink is dark. */
+:root[data-theme="dark"] {
+  --paper: #121110;
+  --paper-2: #262420;
+  --card: #1C1A18;
+  --ink: #E4DED2;
+  --ink-rgb: 228 222 210;
+  --ink-2: #C2BBAE;
+  --mute: #8F887B;
+  --line: #3A362F;
+  --c-ink: #121110;
+}
+[data-theme="dark"] .h-hero--empty { background: var(--card); color: var(--ink); }
+[data-theme="dark"] .h-hero--empty .label--light { color: var(--mute); }
+[data-theme="dark"] .pill--soon,
+[data-theme="dark"] .toast:not(.toast--error),
+[data-theme="dark"] .banner--ink,
+[data-theme="dark"] .ev.is-family,
+[data-theme="dark"] .hc-climate { color: var(--paper); }
+[data-theme="dark"] .toast-undo { background: rgba(127, 127, 127, .28); }
+[data-theme="dark"] .tile--light.is-on { background: #33290F; }
+[data-theme="dark"] .tile--light .tile-fill { background: #6B521B; }
+[data-theme="dark"] .sum--warm,
+[data-theme="dark"] .sum--warn,
+[data-theme="dark"] .polaroid figcaption { color: #111; }
+
+/* Muted accents. Calendar and list colours are set inline, so these need !important to win. */
+:root[data-theme="dark"] {
+  --alert: #A94A45;
+  --alert-rgb: 169 74 69;
+  --amber: #B07E45;
+  --amber-rgb: 176 126 69;
+  --ok: #3F7A64;
+  --warm: #B99A62;
+  --warm-rgb: 185 154 98;
+}
+[data-theme="dark"] [style*="--c:#2D5BFF"] { --c: #4C619E !important; --c-rgb: 76 97 158 !important; --c-ink: #EDEAE3 !important; }
+[data-theme="dark"] [style*="--c:#E4007C"] { --c: #95486D !important; --c-rgb: 149 72 109 !important; --c-ink: #EDEAE3 !important; }
+[data-theme="dark"] [style*="--c:#00A36C"] { --c: #3F7A64 !important; --c-rgb: 63 122 100 !important; --c-ink: #EDEAE3 !important; }
+[data-theme="dark"] [style*="--c:#FFB000"] { --c: #A98643 !important; --c-rgb: 169 134 67 !important; --c-ink: #121110 !important; }
+[data-theme="dark"] [style*="--c:#111111"] { --c: #6E685E !important; --c-rgb: 110 104 94 !important; --c-ink: #EDEAE3 !important; }
+[data-theme="dark"] .h-hr.is-wet .h-hr-i { color: #6F8FC0; }
+[data-theme="dark"] .ph-btn--fav.is-on { background: #95486D; }
+
+/* Today's photo */
+[data-theme="dark"] .h-photo-stage { filter: saturate(.5); }

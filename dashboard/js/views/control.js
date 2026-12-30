@@ -9,6 +9,7 @@
   // Optimistic device update: flip immediately, confirm (or revert) shortly after.
   App.setDevice = function (id, patch, opts) {
     var d = dev(id), before = {};
+    if (!d) return; // demo alerts name devices a real house may not have
     Object.keys(patch).forEach(function (k) { before[k] = d[k]; d[k] = patch[k]; });
     V.pending[id] = true;
     changed([id]);
@@ -30,7 +31,7 @@
         '<span class="tile-fill"></span>' + pend +
         '<span class="tile-icon">' + App.icon('bulb', 28) + '</span>' +
         '<span class="tile-name">' + d.name + '</span>' +
-        '<span class="tile-state num">' + (d.on ? d.level + '%' : 'Off') + '</span></div>';
+        '<span class="tile-state num">' + (d.online === false ? 'Offline' : d.on ? d.level + '%' : 'Off') + '</span></div>';
     }
     if (d.type === 'blind') {
       return '<div class="tile tile--blind' + (d.pos > 0 ? ' is-on' : '') + '" data-dev="' + d.id + '" style="--lvl:' + d.pos + '%">' +
@@ -58,6 +59,10 @@
 
   function summary() {
     var lights = D.devices.filter(function (d) { return d.type === 'light' && d.on; });
+    if (App.live) {
+      return '<button class="sum' + (lights.length ? ' sum--warm' : '') + '" data-sum="lights"><span class="label">Lights</span><b class="num">' + lights.length + '</b><small>' +
+        (D.devices.length ? 'of ' + D.devices.length + ' on' : 'No lights found') + '</small></button>';
+    }
     var unlocked = D.devices.filter(function (d) { return d.type === 'lock' && !d.locked; });
     var garage = dev('g-door');
     var secure = !unlocked.length && garage.state === 'closed';
@@ -134,6 +139,7 @@
   function changed(ids) {
     ids.forEach(paintTile);
     paintPart('.hc-sum', summary());
+    if (App.live) App.pushLights(ids);
     App.emit('data');
   }
 
@@ -146,6 +152,7 @@
     rs.innerHTML = rooms();
     rs.scrollTop = st;
     bindTiles(rs);
+    if (App.live) return;
     el.querySelector('.hc-climate').innerHTML = climate();
     el.querySelector('.hc-media').innerHTML = media();
   }
@@ -335,17 +342,17 @@
     show: function (el) {
       if (!V.el) {
         V.el = el;
-        el.innerHTML = '<div class="hc">' +
+        el.innerHTML = '<div class="hc' + (App.live ? ' hc--live' : '') + '">' +
           '<div class="hc-left"><div class="hc-sum"></div><div class="hc-scenes"></div><div class="hc-rooms"></div></div>' +
           '<div class="hc-right"><div class="hc-climate"></div><div class="hc-cams"></div><div class="hc-media card"></div></div>' +
           '</div>';
         el.addEventListener('click', onClick);
       }
-      el.querySelector('.hc-cams').innerHTML = cams();
+      if (!App.live) el.querySelector('.hc-cams').innerHTML = cams();
       paint();
-      camTimer();
+      if (!App.live) camTimer();
     },
-    resume: function () { camTimer(); },
+    resume: function () { if (!App.live) camTimer(); },
     hide: function () { clearInterval(V.camTimer); }
   });
 })();
