@@ -6,8 +6,36 @@
 .n-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 20px; border-radius: var(--r); background: var(--paper-2); text-align: left; overflow: hidden; }
 .n-text { flex: 1; min-height: 0; overflow: hidden; font-family: var(--serif); font-size: 27px; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; }
 .n-card small { font-size: 15px; font-weight: 700; color: var(--mute); }
+.n-title { flex: none; max-width: 100%; font-size: 36px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-title + .n-text, .n-title + .h-note-text { font: 22px/1.25 var(--sans); }
+.n-full h2 { font-size: 50px; margin: 0 54px 14px 0; }
 .n-none { font-size: 28px; color: var(--mute); }
 
-.n-input { display: block; width: 100%; margin-top: 16px; padding: 0 0 8px; border: 0; border-bottom: 3px solid var(--ink); background: transparent; color: var(--ink); font-size: 36px; line-height: 1.2; resize: none; outline: none; }
-.n-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+.n-editor { width: min(1060px, 96%); background: var(--card); overflow: hidden; }
+.n-editor .sheet-x { left: 16px; right: auto; top: 12px; background: var(--paper-2); }
+.n-compose { display: flex; flex-direction: column; height: 100%; }
+.n-compose header {
+  display: flex; align-items: center; gap: 22px; padding: 12px 16px 12px 102px;
+  border-bottom: 1px solid var(--line); background: var(--paper);
+}
+.n-compose label { font-size: 40px; margin-right: auto; }
+.n-compose .btn { min-width: 186px; }
+.n-compose .btn:disabled { color: var(--mute); background: var(--paper-2); border-color: transparent; }
+.n-count { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.n-status { font-size: 18px; font-weight: 700; color: var(--ink-2); }
+.n-input {
+  flex: 1; min-height: 0; margin: 0 30px 18px; padding: 14px 12px 14px 46px;
+  border: 0; resize: none; outline: none; color: var(--ink); font: 28px/48px var(--sans);
+  user-select: text; -webkit-user-select: text; caret-color: var(--ink);
+  background: linear-gradient(to right, transparent 23px, rgba(var(--alert-rgb) / .32) 23px 25px, transparent 25px),
+    repeating-linear-gradient(transparent 0 47px, var(--line) 47px 48px) 0 14px no-repeat;
+  background-attachment: local;
+}
+.n-subject {
+  flex: none; min-width: 0; height: 60px; margin: 0 30px; padding: 4px 12px 0 46px;
+  border: 0; border-bottom: 1px solid var(--line); outline: none; font-size: 36px;
+  background: linear-gradient(to right, transparent 23px, rgba(var(--alert-rgb) / .32) 23px 25px, transparent 25px);
+}
+.n-subject:focus { border-color: var(--ink); }
+.n-input::placeholder, .n-subject::placeholder { color: var(--mute); }
 .n-full { max-height: 440px; overflow-y: auto; margin-top: 14px; font-size: 40px; line-height: 1.2; white-space: pre-wrap; overflow-wrap: anywhere; }

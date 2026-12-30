@@ -102,7 +102,8 @@
 .now-line--2 { left: calc(64px + (100% - 64px) * 2 / 3); }
 .now-line--1 span, .now-line--2 span { display: none; }
 .cal-empty {
-  position: absolute; left: 64px; right: 0; top: 45%; text-align: center;
+  position: absolute; left: 64px; right: 0; top: 45%; text-align: center; z-index: 5;
+  width: fit-content; margin: 0 auto; padding: 12px 24px; background: var(--paper);
   font-size: 48px; line-height: 1.05; color: var(--mute); pointer-events: none;
 }
 

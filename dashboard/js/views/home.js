@@ -12,8 +12,6 @@
   function weather() {
     var w = App.weatherNow();
     var hours = App.hourly(7);
-    var tmin = Math.min.apply(null, hours.map(function (h) { return h.t; }));
-    var tmax = Math.max.apply(null, hours.map(function (h) { return h.t; }));
     return '<div class="h-wx-top">' +
       '<span class="h-wx-icon">' + App.icon(w.cond, 60) + '</span>' +
       '<span class="h-wx-temp num">' + w.temp + '°</span>' +
@@ -21,9 +19,8 @@
       '</div>' +
       '<div class="h-wx-say"><b>' + w.summary + '.</b>' + (w.advice ? ' ' + w.advice + '.' : '') + '</div>' +
       '<div class="h-wx-hours">' + hours.map(function (h) {
-        var lift = tmax === tmin ? 0 : Math.round((h.t - tmin) / (tmax - tmin) * 8);
         return '<div class="h-hr' + (h.p >= 50 ? ' is-wet' : '') + '"><span class="h-hr-l">' + h.label + '</span>' +
-          '<span class="h-hr-i" style="transform:translateY(' + -lift + 'px)">' + App.icon(h.c, 22) + '</span><b>' + h.t + '°</b></div>';
+          '<span class="h-hr-i">' + App.icon(h.c, 22) + '</span><b>' + h.t + '°</b></div>';
       }).join('') + '</div>';
   }
 
@@ -81,7 +78,8 @@
   function note() {
     var n = D.notes && D.notes[0];
     return '<div class="label">Latest note</div>' +
-      (n ? '<div class="h-note-text serif">' + App.esc(n.text) + '</div><small>' + App.noteWhen(n.at) + '</small>'
+      (n ? (n.title ? '<div class="n-title serif">' + App.esc(n.title) + '</div>' : '') +
+        '<div class="h-note-text serif">' + App.esc(n.text) + '</div><small>' + App.noteWhen(n.at) + '</small>'
         : '<div class="h-free serif">' + (D.notes ? '<i>No notes</i> yet' : '') + '</div>');
   }
 
@@ -123,6 +121,10 @@
           var ev = e.target.closest('[data-ev]');
           if (ev) { App.eventSheet(App.findEvent(ev.dataset.ev)); return; }
           var g = e.target.closest('[data-go]');
+          if (g && g.dataset.go === 'photos' && V.slides.visible) {
+            App.go('photos', { rerender: true, slide: V.slides.visible });
+            return;
+          }
           if (g) App.go(g.dataset.go);
         });
         V.slides = new App.Slideshow(el.querySelector('.h-photo-stage'), { layout: 'cover', captions: false, interval: 12000, onChange: photoCaption });

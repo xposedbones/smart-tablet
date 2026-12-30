@@ -130,7 +130,9 @@
     var first = node.querySelector('img:not(.blurfill)');
     var shown = false;
     function show() {
-      if (shown) return; shown = true;
+      if (shown || !node.parentNode) return;
+      shown = true;
+      self.visible = slide; // current may already point at the next image while it loads
       node.classList.add('is-in');
       node.style.opacity = '';
       old.forEach(function (o) { o.remove(); });
@@ -140,8 +142,8 @@
     if (this.o.onChange) this.o.onChange(slide);
   };
 
-  S.next = function () {
-    var s = this.pick();
+  S.next = function (slide) {
+    var s = slide || this.pick();
     if (!s) return;
     if (this.current) this.history.push(this.current);
     this.render(s);

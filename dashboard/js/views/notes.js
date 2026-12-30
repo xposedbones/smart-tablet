@@ -3,11 +3,11 @@
   'use strict';
   var D = window.DATA, App = window.App, V = {};
   D.notes = []; // live.js replaces this with null until the server answers
-  var draft = ''; // survives the sheet being closed by a stray tap or the idle timer
+  var draft = '', draftTitle = ''; // survive a stray tap or the idle timer
 
   // Without ?key= (mock prototype) notes only live in memory; live.js overrides both.
-  App.addNote = function (text) {
-    D.notes.unshift({ id: String(Date.now()), text: text, at: Date.now() });
+  App.addNote = function (text, title) {
+    D.notes.unshift({ id: String(Date.now()), title: title, text: text, at: Date.now() });
     App.rerender();
     return Promise.resolve();
   };
@@ -30,36 +30,94 @@
       '<header class="n-head"><h1 class="serif">Notes</h1>' +
       '<button class="btn btn--solid" data-new-note>' + App.icon('plus', 24) + 'New note</button></header>' +
       (notes.length ? '<div class="n-grid">' + notes.map(function (n) {
-        return '<button class="n-card" data-note="' + App.esc(n.id) + '"><span class="n-text">' + App.esc(n.text) + '</span><small>' + App.noteWhen(n.at) + '</small></button>';
+        return '<button class="n-card" data-note="' + App.esc(n.id) + '">' +
+          (n.title ? '<span class="n-title serif">' + App.esc(n.title) + '</span>' : '') +
+          '<span class="n-text">' + App.esc(n.text) + '</span><small>' + App.noteWhen(n.at) + '</small></button>';
       }).join('') + '</div>' : '<div class="n-none serif"><i>' + (D.notes ? 'No notes yet' : 'Loading notes…') + '</i></div>') +
       '</div>';
     if (top) V.el.querySelector('.n-grid').scrollTop = top;
   }
 
-  // Pinned to the top so the on-screen keyboard doesn't cover it.
+  // The stage stays 800 units tall when the Android keyboard shrinks the viewport.
+  function fitEditor() {
+    var sheet = document.querySelector('.n-editor');
+    if (!sheet) return;
+    var stage = sheet.parentElement.getBoundingClientRect(), scale = stage.height / 800;
+    var viewport = window.visualViewport;
+    var top = viewport ? viewport.offsetTop : 0;
+    var bottom = top + (viewport ? viewport.height : window.innerHeight);
+    top = Math.max(top, stage.top);
+    bottom = Math.min(bottom, stage.bottom);
+    sheet.style.top = ((top + bottom) / 2 - stage.top) / scale + 'px';
+    sheet.style.height = Math.min(540, (bottom - top) / scale - 32) + 'px';
+  }
+
   function newNoteSheet() {
-    App.sheet('<form class="sheet-pad"><div class="label">New note</div>' +
-      '<textarea class="n-input serif" rows="3" maxlength="1000" placeholder="Leave a note…" autocapitalize="sentences"></textarea>' +
-      '<div class="n-actions"><button class="btn btn--solid" type="submit">Save</button></div></form>', {
-      cls: 'sheet--wide sheet--top',
+    var viewport = window.visualViewport;
+    App.sheet('<form class="n-compose">' +
+      '<header><label for="noteText" class="serif">New note</label>' +
+      '<span class="n-status" role="status"></span><span class="n-count"></span>' +
+      '<button class="btn btn--solid" type="submit">' + App.icon('check', 24) + '<span>Save note</span></button></header>' +
+      '<input class="n-subject serif" aria-label="Title (optional)" placeholder="Title (optional)" maxlength="80" enterkeyhint="next" autocapitalize="sentences">' +
+      '<textarea id="noteText" class="n-input" maxlength="1000" placeholder="Leave a message…" autocapitalize="sentences"></textarea></form>', {
+      cls: 'n-editor',
+      onClose: function () {
+        window.removeEventListener('resize', fitEditor);
+        if (viewport) {
+          viewport.removeEventListener('resize', fitEditor);
+          viewport.removeEventListener('scroll', fitEditor);
+        }
+      },
       onMount: function (s, close) {
         var form = s.querySelector('form'), input = form.querySelector('textarea'), button = form.querySelector('[type=submit]');
+        var status = form.querySelector('.n-status'), count = form.querySelector('.n-count');
+        var action = button.querySelector('span');
+        var title = form.querySelector('.n-subject');
+        title.value = draftTitle;
+        title.addEventListener('input', function () { draftTitle = title.value; });
+        title.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            input.focus();
+          }
+        });
+        function update() {
+          draft = input.value;
+          button.disabled = !draft.trim() || input.readOnly;
+          count.textContent = draft.length ? draft.length + ' / ' + input.maxLength : '';
+          status.textContent = draft.length === input.maxLength ? 'Character limit reached' : '';
+        }
         input.value = draft;
-        input.addEventListener('input', function () { draft = input.value; });
+        update();
+        input.addEventListener('input', update);
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var text = input.value.trim();
           if (!text || button.disabled) return;
+          input.readOnly = title.readOnly = true;
           button.disabled = true;
-          App.addNote(text).then(function () {
-            draft = '';
+          action.textContent = 'Saving…';
+          status.textContent = '';
+          App.addNote(text, title.value.trim()).then(function () {
+            if (draft === input.value && draftTitle === title.value) draft = draftTitle = '';
             if (form.isConnected) { input.blur(); close(); }
           }).catch(function () {
-            button.disabled = false; // keep what was typed
-            App.toast('Couldn’t save the note', { tone: 'error', icon: 'bolt' });
+            input.readOnly = title.readOnly = false;
+            button.disabled = false;
+            action.textContent = 'Retry';
+            status.textContent = 'Couldn’t save. Your draft is here.';
+            if (form.isConnected) input.focus();
+            else App.toast('Couldn’t save the note', { tone: 'error', icon: 'bolt' });
           });
         });
-        input.focus();
+        window.addEventListener('resize', fitEditor);
+        if (viewport) {
+          viewport.addEventListener('resize', fitEditor);
+          viewport.addEventListener('scroll', fitEditor);
+        }
+        fitEditor();
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(draft.length, draft.length);
       }
     });
   }
@@ -68,7 +126,7 @@
     var n = (D.notes || []).filter(function (x) { return x.id === id; })[0];
     if (!n) return;
     App.sheet('<div class="sheet-pad"><div class="label">' + App.noteWhen(n.at) + '</div>' +
-      '<div class="n-full serif">' + App.esc(n.text) + '</div>' +
+      '<div class="n-full serif">' + (n.title ? '<h2>' + App.esc(n.title) + '</h2>' : '') + App.esc(n.text) + '</div>' +
       '<div class="sheet-actions"><button class="btn btn--ghost" data-delete>Delete note</button></div></div>', {
       cls: 'sheet--wide',
       onMount: function (s, close) {

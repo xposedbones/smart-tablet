@@ -12,7 +12,7 @@
   }
 
   App.register('photos', {
-    show: function (el) {
+    show: function (el, opts) {
       if (!V.el) {
         V.el = el;
         el.innerHTML = '<div class="photos">' +
@@ -49,7 +49,9 @@
           }
         });
       }
-      V.show.start();
+      // Open the single Today photo first, then resume the selected layout.
+      if (opts.slide) V.show.next(opts.slide);
+      else V.show.start();
     },
     resume: function () { V.show.start(); },
     hide: function () { if (V.show) V.show.stop(); }

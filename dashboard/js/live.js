@@ -91,8 +91,8 @@
       notesChanged();
     }).catch(function (e) { console.warn('notes:', e.message); });
   }
-  App.addNote = function (text) {
-    return notesApi({ method: 'POST', body: JSON.stringify({ text: text }) }).then(function (r) {
+  App.addNote = function (text, title) {
+    return notesApi({ method: 'POST', body: JSON.stringify({ text: text, title: title }) }).then(function (r) {
       D.notes = [r.note].concat((D.notes || []).filter(function (n) { return n.id !== r.note.id; }));
       notesSeen = '';
       notesChanged();

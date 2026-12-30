@@ -44,13 +44,17 @@ export class Notes {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const body = await request.json().catch(() => null);
     const text = typeof body?.text === 'string' ? body.text.trim() : '';
-    if (typeof body?.delete !== 'string' && (!text || text.length > 1000)) return new Response('Bad request', { status: 400 });
+    const title = typeof body?.title === 'string' ? body.title.trim() : '';
+    if (typeof body?.delete !== 'string' && (!text || text.length > 1000 || title.length > 80 || /[\r\n]/.test(title))) {
+      return new Response('Bad request', { status: 400 });
+    }
     const notes = (await this.ctx.storage.get('notes')) || [];
     if (typeof body.delete === 'string') {
       await this.ctx.storage.put('notes', notes.filter((n) => n.id !== body.delete));
       return reply({ ok: true });
     }
     const note = { id: crypto.randomUUID(), text, at: Date.now() };
+    if (title) note.title = title;
     await this.ctx.storage.put('notes', [note, ...notes].slice(0, MAX_NOTES));
     return reply({ note });
   }
