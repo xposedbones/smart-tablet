@@ -1,4 +1,4 @@
-// Calendar: Today-by-person lanes (default), 3-day, rolling week, month.
+// Calendar: Today-by-person lanes (default), 3-day, Sunday–Saturday week, month.
 (function () {
   'use strict';
   var D = window.DATA;
@@ -147,11 +147,12 @@
     return '<div class="cal-day cal-3">' + head + ad + grid + '</div>';
   }
 
-  // ------------------------------------------------------------ rolling week
+  // ------------------------------------------------------------ Sunday–Saturday week
+  function weekStart(date) { return App.addDays(date, -date.getDay()); }
   function weekView() {
-    var now = App.now();
+    var now = App.now(), start = weekStart(V.date);
     return '<div class="week">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) {
-      var d = App.addDays(V.date, i), today = App.sameDay(d, now);
+      var d = App.addDays(start, i), today = App.sameDay(d, now);
       var ad = App.allDayOn(d), list = App.timedOn(d), max = 7 - ad.length, more = list.length - max;
       return '<div class="wk-col' + (today ? ' is-today' : '') + '" data-day="' + (+d) + '">' +
         '<div class="wk-head"><b>' + App.fmt.dayShort(d) + '</b><span class="num">' + d.getDate() + '</span></div>' +
@@ -188,12 +189,17 @@
     var d = V.date, now = App.now();
     if (V.mode === 'day') return { k: App.fmt.month(d) + ' ' + d.getFullYear() + (App.sameDay(d, now) ? ' · Today' : ' · ' + App.fmt.rel(d)), t: App.fmt.day(d) + ' <i>' + d.getDate() + '</i>' };
     if (V.mode === '3day') { var e = App.addDays(d, 2); return { k: App.fmt.month(d) + ' ' + d.getFullYear(), t: App.fmt.dayShort(d) + ' ' + d.getDate() + ' <i>–</i> ' + App.fmt.dayShort(e) + ' ' + e.getDate() }; }
-    if (V.mode === 'week') { var w = App.addDays(d, 6); return { k: 'Next 7 days', t: App.fmt.monthShort(d) + ' ' + d.getDate() + ' <i>–</i> ' + App.fmt.monthShort(w) + ' ' + w.getDate() }; }
+    if (V.mode === 'week') {
+      d = weekStart(d);
+      var w = App.addDays(d, 6);
+      return { k: App.sameDay(d, weekStart(now)) ? 'This week' : 'Week', t: App.fmt.monthShort(d) + ' ' + d.getDate() + ' <i>–</i> ' + App.fmt.monthShort(w) + ' ' + w.getDate() };
+    }
     return { k: d.getFullYear(), t: App.fmt.month(d) };
   }
   function header() {
     var t = title();
     var isToday = V.mode === 'month' ? (V.date.getMonth() === App.now().getMonth()) : App.sameDay(V.date, App.now());
+    if (V.mode === 'week') isToday = App.sameDay(weekStart(V.date), weekStart(App.now()));
     return '<header class="cal-head">' +
       '<button class="icon-btn" data-nav="-1" aria-label="Previous">' + App.icon('left', 24) + '</button>' +
       '<div class="cal-title"><div class="serif">' + t.t + '</div><div class="label">' + t.k + '</div></div>' +

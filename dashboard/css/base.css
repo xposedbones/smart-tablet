@@ -61,7 +61,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rail-item {
   height: 72px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  font-size: 12px; font-weight: 700; font-stretch: 70%; letter-spacing: .07em; text-transform: uppercase;
+  font-size: 14px; font-weight: 700; font-stretch: 70%; letter-spacing: .07em; text-transform: uppercase;
   color: var(--ink-2);
   position: relative;
 }
@@ -71,7 +71,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rail-clock { margin-top: auto; padding: 10px 0; text-align: center; line-height: 1; position: relative; overflow: hidden; }
 .rail-clock.is-holding { background: var(--paper-2); }
 .rail-clock b { display: block; font-size: 24px; font-weight: 800; font-stretch: 62%; font-variant-numeric: tabular-nums; }
-.rail-clock span { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--mute); }
+.rail-clock span { font-size: 14px; font-weight: 700; letter-spacing: .1em; color: var(--mute); }
 
 /* ---------------------------------------------------------------- views */
 .views { position: relative; overflow: hidden; }
@@ -101,7 +101,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   min-height: var(--tap); padding: 0 28px;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   border-radius: 999px; border: 2px solid var(--ink);
-  font-size: 18px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; text-transform: uppercase;
+  font-size: 20px; font-weight: 800; font-stretch: 75%; letter-spacing: .06em; text-transform: uppercase;
 }
 .btn:active { transform: scale(.96); }
 .btn--solid { background: var(--ink); color: var(--paper); }
@@ -124,11 +124,11 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
 .seg { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 4px; gap: 2px; }
 .seg button {
   min-height: 56px; padding: 0 22px; border-radius: 999px;
-  font-size: 17px; font-weight: 800; font-stretch: 75%; letter-spacing: .05em; text-transform: uppercase;
+  font-size: 19px; font-weight: 800; font-stretch: 75%; letter-spacing: .05em; text-transform: uppercase;
   color: var(--ink-2); white-space: nowrap; text-align: center;
 }
 .seg button.is-on { background: var(--ink); color: var(--paper); }
-.seg button .num { font-size: 19px; opacity: .6; margin-left: 4px; }
+.seg button .num { font-size: 21px; opacity: .6; margin-left: 4px; }
 .seg--dark { background: rgba(255, 255, 255, .1); }
 .seg--dark button { color: rgba(255, 255, 255, .75); }
 .seg--dark button.is-on { background: var(--paper); color: var(--ink); }
@@ -141,7 +141,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   min-height: 56px; padding: 0 20px;
   display: inline-flex; align-items: center; gap: 10px;
   border-radius: 999px; background: var(--paper-2);
-  font-size: 18px; font-weight: 700;
+  font-size: 20px; font-weight: 700;
 }
 .chip.is-on { background: var(--ink); color: var(--paper); }
 .chip--ghost { background: transparent; border: 2px solid var(--line); }
@@ -151,7 +151,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   display: inline-flex; align-items: center; gap: 8px;
   height: 44px; padding: 0 18px; border-radius: 999px;
   background: rgba(0, 0, 0, .22); color: inherit;
-  font-size: 17px; font-weight: 800; font-stretch: 80%; letter-spacing: .06em; text-transform: uppercase;
+  font-size: 19px; font-weight: 800; font-stretch: 80%; letter-spacing: .06em; text-transform: uppercase;
 }
 .pill--soon { background: var(--ink); color: #fff; }
 .pill--alert { background: #fff; color: var(--alert); }
@@ -178,7 +178,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   min-height: 56px; padding: 0 22px; margin-left: 6px;
   display: inline-flex; align-items: center; gap: 8px;
   border-radius: 14px; background: rgba(255, 255, 255, .14);
-  font-size: 17px; font-weight: 800; font-stretch: 75%; letter-spacing: .08em; text-transform: uppercase;
+  font-size: 19px; font-weight: 800; font-stretch: 75%; letter-spacing: .08em; text-transform: uppercase;
 }
 .toast-undo:active { background: rgba(255, 255, 255, .28); }
 .toast:not(:has(.toast-undo)) { padding-right: 28px; }
@@ -224,7 +224,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
 .banner-text span { font-size: 17px; opacity: .8; }
 .banner-btn {
   min-height: var(--tap); padding: 0 24px; border-radius: 14px;
-  font-size: 17px; font-weight: 800; font-stretch: 75%; letter-spacing: .07em; text-transform: uppercase;
+  font-size: 19px; font-weight: 800; font-stretch: 75%; letter-spacing: .07em; text-transform: uppercase;
   background: rgba(0, 0, 0, .1);
 }
 .banner--ink .banner-btn { background: rgba(255, 255, 255, .12); }
@@ -243,7 +243,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   position: absolute; left: 40px; top: 36px;
   display: inline-flex; align-items: center; gap: 10px;
   padding: 10px 16px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff;
-  font-size: 15px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  font-size: 17px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
 }
 .tk-live i { width: 10px; height: 10px; border-radius: 50%; background: var(--alert); }
 .tk-door { position: absolute; left: 40px; bottom: 40px; right: 40px; }
@@ -254,7 +254,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
   min-height: 96px; min-width: 200px; padding: 0 30px;
   display: inline-flex; align-items: center; gap: 14px;
   border-radius: 24px; background: rgba(255, 255, 255, .16); color: #fff;
-  font-size: 24px; font-weight: 800; font-stretch: 80%;
+  font-size: 26px; font-weight: 800; font-stretch: 80%;
 }
 .tk-btn span { position: relative; z-index: 1; }
 .tk-btn .i { position: relative; z-index: 1; }
@@ -288,7 +288,7 @@ button.card:active, .h-hero:active, .h-photo:active { transform: scale(.985); }
 .demo-grid button {
   min-height: var(--tap); border-radius: 14px; padding: 0 16px;
   background: rgba(255, 255, 255, .1);
-  font-size: 18px; font-weight: 700;
+  font-size: 20px; font-weight: 700;
 }
 .demo-grid button:active, .demo-grid button.is-on { background: #fff; color: var(--ink); }
 .demo-note { font-size: 16px; color: rgba(255, 255, 255, .6); }
