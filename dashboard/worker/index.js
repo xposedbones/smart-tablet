@@ -138,24 +138,50 @@ async function same(a, b) {
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
-async function build(env) {
-  const errors = [];
-  const sources = (env.ICS_URLS || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+export async function loadCalendars(config, request = fetch) {
+  const calendars = [], lanes = new Map();
+  const sources = (config || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
     const i = l.indexOf('=');
-    return { name: l.slice(0, i), url: l.slice(i + 1) };
+    const name = l.slice(0, i).trim();
+    const key = name.normalize('NFC').toLowerCase();
+    if (!lanes.has(key)) {
+      lanes.set(key, calendars.length);
+      calendars.push(key === 'family' ? 'Family' : name);
+    }
+    return { name, cal: lanes.get(key), url: l.slice(i + 1).trim() };
   });
-  let events = [];
-  await Promise.all(sources.map(async (s, cal) => {
+  const now = Date.now();
+  const feeds = await Promise.all(sources.map(async (s) => {
     try {
-      const r = await fetch(s.url);
+      const r = await request(s.url);
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      events.push(...parseCalendar(await r.text(), cal, Date.now() - PAST_DAYS * DAY, Date.now() + AHEAD_DAYS * DAY));
+      const keys = [];
+      const events = parseCalendar(await r.text(), s.cal, now - PAST_DAYS * DAY, now + AHEAD_DAYS * DAY, keys);
+      return { events, keys };
     } catch (e) {
       // Never echo the URL: it is the credential.
       console.log('calendar failed', s.name, e.name);
-      errors.push('calendar');
+      return null;
     }
   }));
+  if (feeds.includes(null)) return { calendars, events: null };
+  // Process in configuration order so the first feed wins regardless of network timing.
+  const seen = calendars.map(() => new Set()), events = [];
+  for (const feed of feeds) {
+    feed.events.forEach((event, i) => {
+      const lane = seen[event.cal], key = feed.keys[i];
+      if (lane.has(key)) return;
+      event.id = 'x' + event.cal + '-' + lane.size;
+      lane.add(key);
+      events.push(event);
+    });
+  }
+  return { calendars, events };
+}
+
+async function build(env) {
+  const { calendars, events } = await loadCalendars(env.ICS_URLS);
+  const errors = events ? [] : ['calendar'];
   let photos = null, album = '';
   if (env.ICLOUD_TOKEN) {
     try {
@@ -174,8 +200,7 @@ async function build(env) {
   }
   return {
     weather,
-    calendars: sources.map((s) => s.name),
-    events: errors.includes('calendar') ? null : events,
+    calendars, events,
     photos, album, errors,
   };
 }
@@ -203,7 +228,7 @@ function prune(text, from) {
   });
 }
 
-export function parseCalendar(text, cal, from, to) {
+export function parseCalendar(text, cal, from, to, keys) {
   const root = new ICAL.Component(ICAL.parse(prune(text, from)));
   for (const tz of root.getAllSubcomponents('vtimezone')) ICAL.TimezoneService.register(tz);
 
@@ -221,13 +246,16 @@ export function parseCalendar(text, cal, from, to) {
   }
 
   const out = [];
-  const add = (item, start, end) => {
+  const add = (item, start, end, occurrence = item.recurrenceId) => {
     if (item.component.getFirstPropertyValue('status') === 'CANCELLED') return;
     const allDay = start.isDate;
     const s = start.toJSDate().getTime();
     let e = end ? end.toJSDate().getTime() : s;
     if (e <= s) e = s + (allDay ? DAY : 30 * 60e3);
     if (e < from || s > to) return;
+    // Keep private UIDs off the wire. A moved occurrence retains its original recurrence ID.
+    if (keys) keys.push(item.uid ? JSON.stringify([item.uid, occurrence ?
+      (occurrence.isDate ? occurrence.toString() : occurrence.toJSDate().getTime()) : null]) : Symbol());
     out.push({
       id: 'x' + cal + '-' + out.length,
       cal, allDay,
@@ -247,7 +275,7 @@ export function parseCalendar(text, cal, from, to) {
       if (next.toJSDate().getTime() > to + 31 * DAY) break;
       if (next.toJSDate().getTime() < from - 31 * DAY) continue;
       const d = e.getOccurrenceDetails(next);
-      add(d.item, d.startDate, d.endDate);
+      add(d.item, d.startDate, d.endDate, next);
     }
   }
   return out;

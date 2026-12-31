@@ -54,7 +54,7 @@ Set each secret with `npx wrangler secret put NAME` (for local `npx wrangler dev
 | Secret | Value |
 | --- | --- |
 | `FRAME_KEY` | A long random string. The private link is `https://<worker>/?key=<FRAME_KEY>` |
-| `ICS_URLS` | One `Name=https://….ics` per line, one lane each |
+| `ICS_URLS` | One `Name=https://….ics` per line. Repeat a name to merge feeds into one lane and color. Matching ignores case and surrounding spaces. The first feed wins for duplicate event UIDs within a lane, with each recurring occurrence counted separately. |
 | `ICLOUD_TOKEN` | The ID at the end of an iCloud shared album's public link |
 | `LIFX_TOKEN` | Personal access token from cloud.lifx.com |
 | `TICKTICK_TOKEN` | Created by `node tools/ticktick-auth.cjs` |
