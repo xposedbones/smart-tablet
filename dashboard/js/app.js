@@ -314,11 +314,21 @@
 
   // ------------------------------------------------------------ idle
   App.idle = { home: 60, ambient: 120 };
+  App.idleMode = function () { return App.isNight() ? 'night' : 'ambient'; };
+  var lastIdleMode;
   var idleSec = 0;
   function onIdleTick() {
     idleSec++;
+    // Follow schedule changes without immediately closing a manually opened slideshow.
+    var scheduled = App.idleMode();
+    var changed = scheduled !== lastIdleMode;
+    lastIdleMode = scheduled;
+    if (App.mode === 'ambient' || App.mode === 'night') {
+      if (changed && App.mode !== scheduled) App.setMode(scheduled);
+      return;
+    }
     var blocked = $('#takeover').classList.contains('is-open');
-    if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode('night'); return; }
+    if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode(scheduled); return; }
     if (App.mode !== 'day' || blocked) return;
     // Keep a paused task entry open: unlike notes, it has no saved draft.
     var task = $('#sheetLayer .task-new input');
@@ -327,7 +337,7 @@
     if (idleSec >= App.idle.ambient) {
       App.closeSheet();
       App.go('home');
-      App.setMode(App.isNight() ? 'night' : 'ambient');
+      App.setMode(scheduled);
     }
   }
   App.resetIdle = function () { idleSec = 0; };
@@ -352,8 +362,9 @@
   function tick() {
     var n = App.now();
     App.emit('second', n);
-    if (n.getMinutes() !== lastMin) {
-      lastMin = n.getMinutes();
+    var minute = Math.floor(n.getTime() / 60000);
+    if (minute !== lastMin) {
+      lastMin = minute;
       $('#railClock').innerHTML = '<b>' + App.fmt.time(n, false) + '</b><span>' + App.fmt.ampm(n) + '</span>';
       App.emit('minute', n);
     }

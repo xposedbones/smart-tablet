@@ -6,8 +6,7 @@
 
   function apply() {
     var h = App.now().getHours();
-    // The night dashboard is a colour filter over the light theme; inverting the dark one would glare.
-    var dark = App.mode !== 'nightdash' && (h >= FROM || h < TO);
+    var dark = App.mode === 'nightdash' || h >= FROM || h < TO;
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   }
   ['ready', 'minute', 'time', 'data', 'mode'].forEach(function (e) { App.on(e, apply); });

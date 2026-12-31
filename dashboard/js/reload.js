@@ -90,7 +90,7 @@
     try {
       var mode = sessionStorage.getItem('hq-reload-mode');
       sessionStorage.removeItem('hq-reload-mode');
-      if (mode === 'night' || mode === 'ambient') App.setMode(mode);
+      if (mode === 'night' || mode === 'ambient') App.setMode(App.idleMode());
     } catch (e) {}
     if (!App.live) return;
     setInterval(function () { pending = true; whenIdle(); }, 60 * 60 * 1000);
