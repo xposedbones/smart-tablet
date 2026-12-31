@@ -6,6 +6,7 @@ import './system.js';
 import './slideshow.js';
 import './views/home.js';
 import './views/calendar.js';
+import './directions.js';
 import './views/tasks.js';
 import './views/notes.js';
 import './views/photos.js';

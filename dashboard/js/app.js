@@ -330,6 +330,7 @@
     var blocked = $('#takeover').classList.contains('is-open');
     if (App.mode === 'nightdash' && idleSec >= 20) { App.setMode(scheduled); return; }
     if (App.mode !== 'day' || blocked) return;
+    if ($('#sheetLayer [data-pair-until]')?.dataset.pairUntil > Date.now()) return;
     // Keep a paused task entry open: unlike notes, it has no saved draft.
     var task = $('#sheetLayer .task-new input');
     if (task && task.value.trim()) return;

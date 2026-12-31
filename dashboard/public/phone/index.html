@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2eee6">
+<link rel="manifest" href="/phone/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Home HQ</title>
+<style>
+body{background:#f2eee6;color:#222;font:18px/1.5 system-ui;margin:10vh auto;padding:0 24px;max-width:420px}
+h1{font:42px/1.1 Georgia;margin:12px 0}
+small{font-weight:700;letter-spacing:.12em}
+input,button{box-sizing:border-box;display:block;width:100%;font:inherit;padding:14px;border:1px solid #777;border-radius:14px;margin:6px 0 20px}
+button{background:#222;color:white;font-weight:bold;border-radius:36px}button:disabled{opacity:.6}
+</style>
+<small>HOME HQ</small>
+<h1>Directions from home</h1>
+<div id="install">
+<p>Get Google Maps directions from your family calendar on this iPhone.</p>
+<ol><li>In Safari, tap Share, then Add to Home Screen.</li>
+<li>Keep Open as Web App enabled if shown, then tap Add.</li>
+<li>Open Home HQ from your Home Screen and enter the code on the frame.</li></ol>
+<p>Requires iOS 16.4 or later.</p>
+</div>
+<form hidden>
+<p>On the frame, tap an event location and choose Pair an iPhone.</p>
+<label>Phone name<input required maxlength="24" name="device" placeholder="Your name"></label>
+<label>Frame code<input required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" name="code" placeholder="8 digits"></label>
+<button disabled>Allow notifications &amp; pair</button>
+</form>
+<p role="status"></p>
+<script src="/phone/setup.js"></script>
+</html>

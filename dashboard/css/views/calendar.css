@@ -187,3 +187,14 @@
 .more-row i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
 .more-row b { font-size: 21px; flex: 1; }
 .more-row span { font-size: 18px; color: var(--mute); }
+
+.evs-directions { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.evs-directions:active { background: var(--paper-2); }
+.routes { text-align: center; overflow-wrap: anywhere; }
+.routes h2 { font-size: 34px; margin: 12px 24px 18px; }
+.routes section { display: grid; gap: 10px; font-size: 21px; }
+.routes p { margin: 6px 0; }
+.routes p:empty { display: none; }
+.routes strong { font-size: 38px; letter-spacing: .09em; }
+.routes svg { width: 230px; height: 230px; margin: auto; background: white; }
+.routes .btn { overflow-wrap: anywhere; }

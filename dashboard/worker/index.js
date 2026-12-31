@@ -4,6 +4,7 @@
 // /api/notes lists (GET), adds or deletes (POST) notes, kept in the Notes Durable Object.
 // Secrets: TICKTICK_TOKEN, TICKTICK_LISTS (comma-separated list names), LIFX_TOKEN, FRAME_KEY, ICS_URLS ("Name=https://…ics", one per line), ICLOUD_TOKEN (album short GUID).
 import ICAL from 'ical.js';
+import { phones } from './phones.js';
 
 const DAY = 864e5;
 const PAST_DAYS = 45, AHEAD_DAYS = 70; // covers the month view
@@ -19,11 +20,14 @@ const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=45.5834&lon
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/frame' && url.pathname !== '/api/lights' && url.pathname !== '/api/tasks' && url.pathname !== '/api/notes') return env.ASSETS.fetch(request);
+    const phoneApi = url.pathname === '/api/phones' || url.pathname === '/api/pair';
+    if (url.pathname === '/api/pair') return env.NOTES.get(env.NOTES.idFromName('phones')).fetch(request);
+    if (!phoneApi && url.pathname !== '/api/frame' && url.pathname !== '/api/lights' && url.pathname !== '/api/tasks' && url.pathname !== '/api/notes') return env.ASSETS.fetch(request);
     if (!env.FRAME_KEY || !(await same(request.headers.get('x-frame-key') || '', env.FRAME_KEY))) {
       return new Response('Unauthorized', { status: 401 });
     }
     if (url.pathname === '/api/lights') return lights(request, env);
+    if (phoneApi) return env.NOTES.get(env.NOTES.idFromName('phones')).fetch(request);
     if (url.pathname === '/api/tasks') return tasks(request, env);
     if (url.pathname === '/api/notes') return env.NOTES.get(env.NOTES.idFromName('home')).fetch(request);
     if (!memo || Date.now() - memo.at > TTL) {
@@ -39,6 +43,7 @@ const MAX_NOTES = 100;
 export class Notes {
   constructor(ctx) { this.ctx = ctx; }
   async fetch(request) {
+    if (new URL(request.url).pathname !== '/api/notes') return phones(this.ctx, request);
     const reply = (body) => Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
     if (request.method === 'GET') return reply({ notes: (await this.ctx.storage.get('notes')) || [] });
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
