@@ -58,7 +58,7 @@ Set each secret with `npx wrangler secret put NAME` (for local `npx wrangler dev
 | `ICLOUD_TOKEN` | The ID at the end of an iCloud shared album's public link |
 | `LIFX_TOKEN` | Personal access token from cloud.lifx.com |
 | `TICKTICK_TOKEN` | Created by `node tools/ticktick-auth.cjs` |
-| `TICKTICK_LISTS` | Comma-separated list names to show |
+| `TICKTICK_LISTS` | Comma-separated TickTick project IDs in display order, e.g. `id:abc,id:def`. Renames appear on the next refresh. Legacy names still work but won't follow renames. |
 
 The two TickTick/calendar helpers read a `secrets.txt` (gitignored) from the repo root or the folder above it.
 The weather location is hardcoded in `dashboard/worker/index.js`.

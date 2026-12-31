@@ -2,7 +2,7 @@
 // /api/lights reads (GET) and switches (POST) LIFX lights.
 // /api/tasks reads (GET) the chosen TickTick lists and creates or completes (POST) a task.
 // /api/notes lists (GET), adds or deletes (POST) notes, kept in the Notes Durable Object.
-// Secrets: TICKTICK_TOKEN, TICKTICK_LISTS (comma-separated list names), LIFX_TOKEN, FRAME_KEY, ICS_URLS ("Name=https://…ics", one per line), ICLOUD_TOKEN (album short GUID).
+// Secrets: TICKTICK_TOKEN, TICKTICK_LISTS (comma-separated id:<project ID> entries), LIFX_TOKEN, FRAME_KEY, ICS_URLS ("Name=https://…ics", one per line), ICLOUD_TOKEN (album short GUID).
 import ICAL from 'ical.js';
 import { phones } from './phones.js';
 
@@ -95,7 +95,22 @@ async function lights(request, env) {
   return Response.json({ failed });
 }
 
-// Only the lists named in TICKTICK_LISTS are readable, and the only writes are "create" and "complete".
+// Resolve the same allowlist for reads, creation and completion. Legacy names still work
+// during migration, but a missing ID must never select another project by name.
+export function selectedProjects(projects, config) {
+  const norm = s => s.normalize().trim().toLowerCase();
+  const selected = new Map();
+  for (const entry of (config || '').split(',')) {
+    const key = entry.trim();
+    if (!key) continue;
+    const project = key.startsWith('id:')
+      ? projects.find(p => p.id === key.slice(3))
+      : projects.find(p => norm(p.name) === norm(key));
+    if (project) selected.set(project.id, project);
+  }
+  return [...selected.values()];
+}
+
 async function tasks(request, env) {
   if (!env.TICKTICK_TOKEN) return Response.json({ lists: [] });
   const tick = (path, init = {}) => fetch('https://api.ticktick.com/open/v1/' + path, {
@@ -103,10 +118,7 @@ async function tasks(request, env) {
   });
   const all = await tick('project');
   if (!all.ok) return new Response('TickTick ' + all.status, { status: 502 });
-  const projects = await all.json();
-  const norm = (s) => s.normalize().trim().toLowerCase();
-  const wanted = (env.TICKTICK_LISTS || '').split(',').map((n) => n.trim()).filter(Boolean)
-    .map((n) => projects.find((p) => norm(p.name) === norm(n))).filter(Boolean);
+  const wanted = selectedProjects(await all.json(), env.TICKTICK_LISTS);
 
   if (request.method === 'POST') {
     const body = await request.json().catch(() => null);
